@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="en">
+<html lang="hr">
 
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Filmoteka</title>
-  <link rel="stylesheet" href="dist/output.css" />
-  <script src="js/main.js" defer></script>
+  <title>Popis za kupnju</title>
+  <link rel="stylesheet" href="../dist/output.css" />
+  <script type="module" src="js/main.js"></script>
 </head>
 
 <body class="bg-slate-100 text-slate-800">
@@ -15,7 +15,7 @@
   <main class="mx-auto max-w-2xl space-y-6 p-4">
 
     <h1 class="text-3xl font-bold">
-      Filmoteka
+      Popis za kupnju
     </h1>
 
     <div id="hint" class="flex items-center gap-3 rounded bg-amber-100 p-3 text-sm">
@@ -24,39 +24,35 @@
     </div>
 
     <form id="add-form" class="space-y-3 rounded bg-white p-4 shadow" novalidate>
-      <h2 class="text-xl font-semibold">Novi film</h2> 
+      <h2 class="text-xl font-semibold">Dodaj proizvod</h2>
 
       <div>
-        <label for="title" class=" block text-sm font-medium">Naziv</label>
-        <input id="title" name="title" type="text" class="w-full rounded border border-slate-300 px-2 py-1" 
-          required minlength="2" aria-describedby="title-error">
-        <p id="title-error" class="text-sm text-red-600"></p>
+        <label for="name" class=" block text-sm font-medium">Naziv proizvoda</label>
+        <input id="name" name="name" type="text" class="w-full rounded border border-slate-300 px-2 py-1"
+          required minlength="2" aria-describedby="name-error">
+        <p id="name-error" class="text-sm text-red-600"></p>
       </div>
 
       <div class="flex gap-3">
         <div class="flex-1">
-          <label for="genre" class=" block text-sm font-medium">Žanr</label>
-          <select id="genre" name="genre" class="w-full rounded border border-slate-300 px-2 py-1"
-           required aria-describedby="genre-error">
-            <option value="">Odaberi žanr</option>
-            <option value="animirani">Animirani</option>
-            <option value="dokumentarni">Dokmentarni</option>
-            <option value="drama">Drama</option>
-            <option value="komedija">Komedija</option>
+          <label for="category" class=" block text-sm font-medium">Kategorija</label>
+          <select id="category" name="category" class="w-full rounded border border-slate-300 px-2 py-1"
+           required aria-describedby="category-error">
+            <option value="">Odaberi kategoriju</option>
           </select>
-          <p id="genre-error" class="text-sm text-red-600"></p>
+          <p id="category-error" class="text-sm text-red-600"></p>
         </div>
 
         <div class="flex-1">
-          <label for="minutes" class=" block text-sm font-medium">Trajanje (min)</label>
-          <input id="minutes" name="minutes" type="number" class="w-full rounded border border-slate-300 px-2 py-1"
-          required min="1" max="300" step="1" aria-describedby="minutes-error">
-          <p id="minutes-error" class="text-sm text-red-600"></p>
+          <label for="price" class=" block text-sm font-medium">Cijena (€)</label>
+          <input id="price" name="price" type="number" class="w-full rounded border border-slate-300 px-2 py-1"
+          required min="0.01" max="10000" step="0.01" aria-describedby="price-error">
+          <p id="price-error" class="text-sm text-red-600"></p>
         </div>
       </div>
 
       <label class="flex items-center gap-2 text-sm">
-        <input name="watched" type="checkbox"> Već pogledano
+        <input name="purchased" type="checkbox"> Već kupljeno
       </label>
 
       <button type="submit" class="rounded bg-indigo-600 px-4 py-2 font-medium text-white hover:bg-indigo-700">
@@ -68,17 +64,17 @@
 
     <div class="flex flex-wrap gap-3">
 
-      <input id="search" type="search" placeholder="Pretraži po nazivu" aria-label="Pretraga"
+      <input id="search" type="search" placeholder="Pretraži proizvode" aria-label="Pretraga proizvoda"
       class="flex-1 rounded border border-slate-300 bg-white px-2 py-1">
 
-      <select id="genre-filter" aria-label="Žanr" class="rounded border border-slate-300 bg-white px-2 py-1">
-        <option value="all">Svi žanrovi</option>
+      <select id="category-filter" aria-label="Filtriraj po kategoriji" class="rounded border border-slate-300 bg-white px-2 py-1">
+        <option value="all">Sve kategorije</option>
       </select>
 
       <select id="sort" aria-label="Sortiranje" class="rounded border border-slate-300 bg-white px-2 py-1">
-        <option value="title">Naziv</option>
-        <option value="minutes-asc">Trajanje: od kraćeg</option>
-        <option value="minutes-dsc">Trajanje: od dužeg</option>
+        <option value="name">Naziv</option>
+        <option value="price-asc">Cijena: od niže</option>
+        <option value="price-desc">Cijena: od više</option>
       </select>
 
     </div>
@@ -90,7 +86,7 @@
     </ul>
 
 
-    <p id="empty" hidden class="text-slate-500">Nema filmova koji odgovaraju odabiru</p>
+    <p id="empty" hidden class="text-slate-500">Nema proizvoda koji odgovaraju odabiru.</p>
   </main>
 
 

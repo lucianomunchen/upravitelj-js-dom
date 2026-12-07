@@ -1,47 +1,5 @@
-const films = [
-  {
-    id: crypto.randomUUID(),
-    title: "Kumovi",
-    genre: "drama",
-    minutes: "175",
-    watched: true,
-  },
-  {
-    id: crypto.randomUUID(),
-    title: "Coco",
-    genre: "animirani",
-    minutes: "105",
-    watched: false,
-  },
-  {
-    id: crypto.randomUUID(),
-    title: "Čudnovate zgode šegrta Hlapića",
-    genre: "animirani",
-    minutes: "80",
-    watched: true,
-  },
-  {
-    id: crypto.randomUUID(),
-    title: "Život Briana",
-    genre: "komedija",
-    minutes: "94",
-    watched: false,
-  },
-  {
-    id: crypto.randomUUID(),
-    title: "Moja učiteljica hobotnica",
-    genre: "dokumentarni",
-    minutes: "85",
-    watched: false,
-  },
-  {
-    id: crypto.randomUUID(),
-    title: "Ne gledaj gore",
-    genre: "komedija",
-    minutes: "138",
-    watched: false,
-  },
-];
+import { categories, products } from "./podaci.js";
+import { checkField, checkUniqueName } from "./validacija.js";
 
 const list = document.querySelector("#list");
 const counter = document.querySelector("#counter");
@@ -49,79 +7,84 @@ const empty = document.querySelector("#empty");
 
 const state = {
     query: "",
-    genre: "all",
-    sort: "title"
+    category: "all",
+    sort: "name",
 };
 
-function createItem(film) {
+const categoryLabels = new Map(categories.map(({ value, label }) => [value, label]));
+const priceFormatter = new Intl.NumberFormat("hr-HR", {
+  style: "currency",
+  currency: "EUR",
+});
+
+function createItem(product) {
   const li = document.createElement("li");
-  li.dataset.id = film.id;
+  li.dataset.id = product.id;
   li.className = "flex items-center gap-2 rounded bg-white p-3 shadow";
-  li.classList.toggle("opacity-60", film.watched);
+  li.classList.toggle("opacity-60", product.purchased);
+  li.classList.toggle("border-l-4", true);
+  li.classList.toggle("border-emerald-600", product.purchased);
+  li.classList.toggle("border-amber-500", !product.purchased);
 
   const text = document.createElement("span");
   text.className = "flex-1";
-  text.classList.toggle("line-through", film.watched);
-  text.textContent = `${film.title} - ${film.genre} - ${film.minutes} min`;
+  text.classList.toggle("line-through", product.purchased);
+  text.textContent = `${product.name} - ${categoryLabels.get(product.category)} - ${priceFormatter.format(product.price)}`;
 
   const toggle = document.createElement("button");
   toggle.type = "button";
   toggle.dataset.action = "toggle";
   toggle.className =
     "rounded bg-emerald-100 px-2 py-1 text-sm hover:bg-emerald-200";
-  toggle.textContent = film.watched ? "Vrati" : "Pogledano";
+  toggle.textContent = product.purchased ? "Vrati na popis" : "Označi kupljeno";
 
   const remove = document.createElement("button");
   remove.type = "button";
   remove.dataset.action = "delete";
   remove.className = "rounded bg-red-100 px-2 py-1 text-sm hover:bg-red-200";
-  remove.textContent = "Obriši";
+  remove.textContent = "Ukloni";
 
   li.append(text, toggle, remove);
   return li;
 
 }
-// pretraživanje / sortiranje
-function visibleFilms() {
+function visibleProducts() {
   const query = state.query.trim().toLowerCase();
 
-  const filtered = films.filter((film) => {
-      const matchesQuery = film.title.toLowerCase().includes(query);
-      const matchesGenre = state.genre === "all" || film.genre === state.genre;
-      return matchesQuery && matchesGenre;
+  const filtered = products.filter((product) => {
+      const matchesQuery = product.name.toLowerCase().includes(query);
+      const matchesCategory = state.category === "all" || product.category === state.category;
+      return matchesQuery && matchesCategory;
   });
 
-    const comparisons = {
-    "title": (a,b) => a.title.localeCompare(b.title, "hr"),
-    "minutes-asc": (a,b) => a.minutes - b.minutes,
-    "minutes-desc": (a,b) => b.minutes - a.minutes
+  const comparisons = {
+    name: (first, second) => first.name.localeCompare(second.name, "hr"),
+    "price-asc": (first, second) => first.price - second.price,
+    "price-desc": (first, second) => second.price - first.price,
   };
 
   return filtered.toSorted(comparisons[state.sort]);
 }
 
 function render() {
-  const visible = visibleFilms();
+  const visible = visibleProducts();
   list.replaceChildren(...visible.map(createItem));
-  counter.textContent = `Prikazano ${visible.length} od ${films.length}`;
+  counter.textContent = `Prikazano ${visible.length} od ${products.length}`;
   empty.hidden = visible.length > 0;
 }
 
 list.addEventListener("click", (event) => {
-  console.log("target", event.target);
-  console.log("currentTarget", event.currentTarget);
-
   const button = event.target.closest("[data-action]");
   if (!button) return;
 
   const id = button.closest("li").dataset.id;
 
   if (button.dataset.action === "toggle") {
-    const film = films.find((f) => f.id === id);
-    film.watched = !film.watched;
+    const product = products.find((item) => item.id === id);
+    product.purchased = !product.purchased;
   } else if (button.dataset.action === "delete") {
-    films.splice(
-      films.findIndex((f) => f.id === id),
+    products.splice(
+      products.findIndex((item) => item.id === id),
       1,
     );
   }
@@ -139,37 +102,8 @@ document.querySelector("#hint-close").addEventListener(
 
 // forma za dodavanje --- početak
 const form = document.querySelector("#add-form");
-const titleInput = form.elements.title;
+const nameInput = form.elements.namedItem("name");
 const message = document.querySelector("#message");
-
-// validacija
-
-function errorMessage(field) {
-  const v = field.validity;
-
-  if (v.valueMissing) return "Ovo polje je obavezno.";
-  if (field.value.trim().length < field.minLength) return `Upiši barem ${field.minLength} znaka.`;
-  if (v.badInput) return "Upiši broj";
-  if (v.rangeUnderflow) return `Najmanje ${field.min} minuta`;
-  if (v.rangeOverflow) return `Najviše ${field.max} min`;
-  if (v.stepMismatch) return "Upiši cijeli broj minuta.";
-  if (v.customError) return field.validationMessage;
-
-  return "";
-}
-
-function checkField(field) {
-  const text = errorMessage(field);
-  document.querySelector(`#${field.id}-error`).textContent = text;
-  field.setAttribute("aria-invald", text !== "");
-  return text === "";
-}
-
-function checkUniqueTitle() {
-  const title = titleInput.value.trim().toLowerCase();
-  const exists = films.some((film) => film.title.toLowerCase() === title);
-  titleInput.setCustomValidity(exists ? "Film s tim nazivom već postoji." : "");
-}
 
 let submitAttempted = false;
 
@@ -177,14 +111,12 @@ form.addEventListener("submit", (event) => {
   event.preventDefault(); // jako bitna metoda
   submitAttempted = true;
 
-  titleInput.value = titleInput.value.trim();
-  checkUniqueTitle();
+  nameInput.value = nameInput.value.trim();
+  checkUniqueName(nameInput, products);
   // iz forme filtriramo sve elemente koji se mogu validirati i koji su obavezni
-  const fields = [...form.elements].filter((el) => el.willValidate && el.required); // [title, genre, minutes]
-  // nad svakim obveznim elementom pozivamo checkField funkciju i ovisno o rezultatu ukljčujemo je ili isključujemo iz results
-  const results = fields.map(checkField); // npr. [true, false, true]
-  // tražimo prvo polje koje nije ispravno
-  const firstInvalid = fields[results.indexOf(false)]; // npr. genre
+  const fields = [...form.elements].filter((el) => el.willValidate && el.required);
+  const results = fields.map(checkField);
+  const firstInvalid = fields[results.indexOf(false)];
   if (firstInvalid) {
     firstInvalid.focus();
     return;
@@ -193,27 +125,27 @@ form.addEventListener("submit", (event) => {
   const formData = new FormData(form);
   const data = Object.fromEntries(formData);
 
-  if (data.title.trim() === "") return;
+  if (data.name.trim() === "") return;
 
-  films.push({
+  products.push({
     id: crypto.randomUUID(),
-    title: data.title,
-    genre: data.genre,
-    minutes: Number(data.minutes),
-    watched: form.elements.watched.checked,
+    name: data.name,
+    category: data.category,
+    price: Number(data.price),
+    purchased: form.elements.namedItem("purchased").checked,
   });
 
   render();
 
-  message.textContent = `Dodano: ${data.title}`;
+  message.textContent = `Dodano na popis: ${data.name}`;
   form.reset();
   submitAttempted = false;
-  titleInput.focus();
+  nameInput.focus();
 });
 
 form.addEventListener("input", (event) => {
-    if (event.target === title.input) checkUniqueTitle();
-    if (submitAttempted && event.target.required) checkField(event.target);
+  if (event.target === nameInput) checkUniqueName(nameInput, products);
+  if (submitAttempted && event.target.required) checkField(event.target);
 });
 
 // forma za dodavanje --- kraj
@@ -227,20 +159,21 @@ search.addEventListener("input", (event) => {
 search.addEventListener("keydown", (event) => {
   if (event.key === "Escape") {
     search.value = "";
-    state.value = "";
+    state.query = "";
     render();
   }
 });
 
-const genreFilter = document.querySelector("#genre-filter");
-const genres = [...new Set(films.map((film) => film.genre))].sort((a,b) => a.localeCompare(b, "hr"));
+const categoryInput = form.elements.namedItem("category");
+const categoryFilter = document.querySelector("#category-filter");
 
-for (const genre of genres) {
-  genreFilter.append(new Option(genre,genre));
-} 
+for (const category of categories) {
+  categoryInput.append(new Option(category.label, category.value));
+  categoryFilter.append(new Option(category.label, category.value));
+}
 
-genreFilter.addEventListener("change", (event) => {
-  state.genre = event.target.value;
+categoryFilter.addEventListener("change", (event) => {
+  state.category = event.target.value;
   render();
 });
 
